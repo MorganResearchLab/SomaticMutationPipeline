@@ -1,23 +1,22 @@
 # Environment settings
 conda_env: "SComatic"
-conda_prefix: ""  # Update all paths
+conda_prefix: "/uoa/home/s08mm2/miniforge3/envs"  # Update all paths
 
-# Paths
-src_dir: ""
-scomatic_dir: ""
-ref_dir: ""
-bam_dir: ""
+src_dir: "/uoa/home/s08mm2/sharedscratch/SomaticMutations/Randolph/scripts"
+scomatic_dir: "/uoa/home/s08mm2/src/SComatic"
+ref_dir: "/uoa/scratch/shared/Morgan_Lab/common_resources/hg38/chroms"
+bam_dir: "/uoa/scratch/shared/Morgan_Lab/tcell_ageing_meta_analysis_2023/data/randolph_2021/bam/"
 
 # Input files for cell type splitting
-cell_type_file: ""  # Maps cell barcodes to types
-sra_metadata: ""    # Contains batch information
+cell_type_file: "/uoa/home/s08mm2/sharedscratch/SomaticMutations/Randolph/meta.dir/Randolph_meta4SComatic.tsv"  # Maps cell barcodes to types
+sra_metadata: "/uoa/home/s08mm2/sharedscratch/SomaticMutations/Randolph/meta.dir/sra_metadata_with_batchid.csv"    # Contains batch information
 
 # batch information
-batch_position: ""
-batch_column: ""
+batch_position: "prefix"
+batch_column: "batchID"
 
 # cell types comma separated list - NO SPACES
-celltypes: ""
+celltypes: "B,CD4T,CD8T,DC,highlyinfected,infectedmonocytes,monocytes,neutrophils,NK,NKhighresponse,NKT"
 
 # chromosomes to analyse - list or comma separated string (default: chr1-chr22 + chrM)
 chroms: ["chr1", "chr2", "chr3", "chr4", "chr5", "chr6", "chr7", "chr8", "chr9", "chr10", "chr11",
@@ -27,7 +26,7 @@ chroms: ["chr1", "chr2", "chr3", "chr4", "chr5", "chr6", "chr7", "chr8", "chr9",
 min_bq: 30           # minimum base quality
 min_total_alt: 1     # skip sites with fewer alt reads than this over all reads (0 = keep all sites;
                      # needed only for step1's coverage_cell_count report). Do not set above 1.
-counter_threads: 8   # processes per sample x chromosome job
+counter_threads: 12   # processes per sample x chromosome job
 
 # genome chunk size for parallel BAM splitting - integer
 # (only used by the optional split_by_celltype rule / all_split_bams target)
@@ -35,8 +34,8 @@ window: 0
 
 # NB: BaseCellCalling.step2.py opens these with open(), so they must be uncompressed
 # (gunzip the .gz files shipped with SComatic)
-panel_of_normals: "/path/to/SComatic/PoNs/PoN.scRNAseq.hg38.tsv"
-rna_editing_sites: "/path/to/SComatic/RNAediting/AllEditingSites.hg38.txt"
+panel_of_normals: "/uoa/home/s08mm2/src/SComatic/PoNs/PoN.scRNAseq.hg38.tsv"
+rna_editing_sites: "/uoa/home/s08mm2/src/SComatic/RNAediting/AllEditingSites.hg38.txt"
 
 # Additional parameters for SComatic - numeric
 min_cells: 5

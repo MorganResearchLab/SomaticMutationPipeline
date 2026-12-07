@@ -202,7 +202,7 @@ rule celltype_base_counts:
     threads: COUNTER_THREADS
     resources:
         mem_mb = 8000,
-        runtime = 1440,
+        runtime = 4320,
         partition = "uoa-compute",
         cpus_per_task = COUNTER_THREADS,
         cpus = COUNTER_THREADS

@@ -7,6 +7,6 @@ default-resources:
     slurm_partition: "uoa-compute"
     slurm_account:   "medicine"
     runtime: "12d"
-    mem_mb: 4000
+    mem_mb: 8000
     cpus_per_task: 1
     nodes: 1
