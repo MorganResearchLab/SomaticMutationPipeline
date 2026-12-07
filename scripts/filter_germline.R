@@ -30,7 +30,7 @@ parser <- add_option(parser, c("--output"), type="character",
 opt <- parse_args(parser)
 
 # file latency problems on Maxwell so add a quick file inspection step.
-system(paste0("ls -ls", opt$output))
+system(paste("ls -ls", shQuote(opt$output)))
 
 # Match exactly <sample>_<celltype>_<chrom>.single_cell_genotype.tsv for this sample and
 # cell type. An unanchored "<sample>_<celltype>" pattern also matched other cell types that
