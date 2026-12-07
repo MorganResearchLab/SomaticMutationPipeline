@@ -388,20 +388,34 @@ rule genotype_cells:
         "envs/scomatic.yaml"
     log:
         "logs/genotype_cells/{sample}_{chrom}.log"
+    # No QC-passing sites for this sample x chromosome: SingleCellGenotype exits 0
+    # without writing --outfile, which fails the rule. Write SComatic's header
+    # with no rows instead (0 sites genotyped - no calls are made up), so
+    # filter_germline writes a header-only result and the run continues.
+    # Counting skips the same header lines ('#', 'Chr') as SingleCellGenotype.
     shell:
         """
-        mkdir -p {params.temp_dir}
-        python {config[scomatic_dir]}/scripts/SingleCellGenotype/SingleCellGenotype.py \
-            --bam {input.bam} \
-            --infile {input.vcf} \
-            --nprocs {threads} \
-            --max_dp 1000000000 \
-            --meta {input.meta} \
-            --outfile {output.all_cells} \
-            --tmp_dir {params.temp_dir} \
-            --ref {params.ref} \
-            2> {log}
-        rm -rf {params.temp_dir}
+        n_sites=$(grep -cv -e '^#' -e '^Chr' {input.vcf} || true)
+        if [ "$n_sites" -eq 0 ]; then
+            echo "No QC-passing sites in {input.vcf}: writing header-only genotype files" > {log}
+            printf '#CHROM\\tStart\\tEnd\\tREF\\tALT_expected\\tCell_type_expected\\tNum_cells_expected\\tCB\\tCell_type_observed\\tBase_observed\\tNum_reads\\n' \
+                > {output.all_cells}
+        else
+            mkdir -p {params.temp_dir}
+            python {config[scomatic_dir]}/scripts/SingleCellGenotype/SingleCellGenotype.py \
+                --bam {input.bam} \
+                --infile {input.vcf} \
+                --nprocs {threads} \
+                --max_dp 1000000000 \
+                --meta {input.meta} \
+                --outfile {output.all_cells} \
+                --tmp_dir {params.temp_dir} \
+                --ref {params.ref} \
+                2> {log}
+            rm -rf {params.temp_dir}
+            # Sites were given, so a missing output is a real error
+            [ -s {output.all_cells} ] || {{ echo "SingleCellGenotype wrote no output for $n_sites sites" >> {log}; exit 1; }}
+        fi
 
         for ct in {params.celltypes}; do
             awk -F '\t' -v ct="$ct" '$1 ~ /^#/ || $9 == ct' {output.all_cells} \
